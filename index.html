@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QKiaKpfBbierueG5AHj5yx2FJVdwHS3VjVfjlaJ6nyQ='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vou pagar imposto?</title>
+<style>
+:root{color-scheme:light;--bg:#fffffb;--ink:#1d3327;--soft:#4a5f52;--top:#dcefd9;--sel:#cfe6cc;--verde:#2f6b48;--faixa:#fdf6cf;--line:#6a7f70;--card:#fff;--sol:#f9e9a1;--err:#553a00;--errbg:#fdf3cd;--link:#22583a;--rule:#cfdccf}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Trebuchet MS","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5.4vw,50px)}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:19px}
+p{margin:0;max-width:62ch}a{color:var(--link)}button,input{font:inherit}
+.band{padding:clamp(28px,4.5vw,60px) max(16px,calc((100vw - 1120px)/2),5vw)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--bg)}
+.ind{font-size:15px;padding:8px max(16px,calc((100vw - 1120px)/2),5vw) 0}
+[tabindex="-1"]:focus{outline:none;box-shadow:none}#pad-t:focus,#folha-t:focus{outline:3px solid var(--ink);outline-offset:4px;border-radius:4px}
+[hidden]{display:none!important}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:9;background:#fff;color:#1d3327;padding:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#calcular">Pular para a conta</a>
+
+<style>
+.rev{background:#eef0e6;color:var(--ink);padding:0 max(16px,5vw);font-size:14px}
+.rev summary{min-height:44px;padding:11px 0;cursor:pointer}.rev div{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:10px}.rev button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:#fff;color:var(--ink);cursor:pointer}
+.rev button:hover{background:var(--sel)}.rev :focus-visible{outline-offset:-4px;box-shadow:none}
+.top{background:var(--top)}
+.bar{padding:14px max(16px,calc((100vw - 1120px)/2),5vw) 0;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between}
+.logo{font:700 21px/1 ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",sans-serif;color:#1d3327;background:var(--sol);padding:11px 14px;border-radius:14px 14px 14px 2px;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;margin-inline:-10px}nav a{color:var(--ink);min-height:44px;padding:10px;text-decoration:none}
+nav a:hover{text-decoration:underline}nav a[aria-current]{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:7px;text-decoration-color:var(--verde);font-weight:700}
+</style>
+<aside class="rev" aria-label="Controles de revisão, não fazem parte do site"><details id="rev"><summary>Prévia, dados fictícios. Ver estado:</summary><div>
+<button type="button" id="s-ini">Inicial</button><button type="button" id="s-err">Erro</button><button type="button" id="s-res">Resultado</button><button type="button" id="s-zero">Zero</button><button type="button" id="s-old">Dados mudados</button><button type="button" id="s-var">Várias rendas</button><button type="button" id="s-verr">Várias com erro</button><button type="button" id="s-pop" aria-haspopup="dialog">Pop-up de e-mail</button></div></details></aside>
+
+<header class="top"><div class="bar"><a class="logo" href="#calcular">Vou pagar imposto?</a>
+<nav aria-label="Principal"><a href="#calcular">Fazer a conta</a><a href="#como-funciona">Como funciona</a><a href="#fontes">Fontes</a></nav></div><p class="ind">Site independente. Não é do governo.</p></header>
+
+<style>
+/* convite e pop-up de avisos: demonstracao, sem envio */
+.convite{margin-top:28px;background:var(--card);border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 2px 0 #d9cd8c}.convite h2{font-size:22px;margin-bottom:6px}.convite .sec{margin-top:12px;background:#fff}
+#avisos{width:min(480px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:0;border:2px solid var(--verde);border-radius:18px;background:#fff;color:var(--ink);overflow:hidden}
+#avisos[open]{display:flex;flex-direction:column}#avisos::backdrop{background:rgba(29,51,39,.6)}
+.dtop{flex:none;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--top);padding:8px 8px 8px 18px}.dtop h2{font-size:21px;outline-offset:2px}.dtop h2:focus{outline:3px solid var(--ink);border-radius:4px}
+.dtop button{flex:none;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
+.dcor{overflow:auto;overscroll-behavior:contain;padding:16px 18px 20px}.dcor p+p{margin-top:12px}.dcor form{background:none;border-radius:0;box-shadow:none;padding:0;margin-top:16px}.dcor .err{margin-top:8px}.dcor .go{margin-bottom:14px}.dcor .sec{width:100%}
+.dcor .demo{background:var(--sol);border:1px solid #bba94f;border-radius:12px;padding:12px 14px}.dcor .in input{scroll-margin:60px 0 90px}
+html:has(#avisos[open]){overflow:hidden}
+@media screen and (max-width:900px){.convite{margin-top:16px;border-radius:16px}#avisos{margin-top:12px}.dtop h2{font-size:18px}.dcor{padding:12px 14px 16px;line-height:1.4}.dcor p+p{margin-top:10px}.dcor form{margin-top:12px}.dcor .demo{padding:10px 12px}.dcor .go{margin-bottom:12px}}
+.dcor label.q{display:block;min-height:0}
+@media print{.convite,#avisos{display:none!important}}
+</style>
+
+<main>
+<style>
+.hero{background:var(--top);padding-bottom:110px}.hero p{margin-top:14px;font-size:18px}
+.work{background:var(--faixa);padding-top:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:-74px}
+.work{padding-top:.1px}
+form,.pad,.modo{background:var(--card);border-radius:20px;padding:clamp(20px,3vw,32px);box-shadow:0 2px 0 #d9cd8c}
+.modo{margin-bottom:16px;padding-block:20px!important}.modo fieldset{margin:0}.modo .seg{grid-template-columns:repeat(2,minmax(0,1fr))}
+.aviso{border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:20px;font-size:16px}
+fieldset.linha{border:2px solid var(--line);border-radius:14px;padding:6px 16px 16px;margin-bottom:18px}.linha>legend{padding:0 8px;margin:0 0 6px -8px;font-size:20px}.linha .f:last-of-type{margin-bottom:12px}
+.sec{min-height:48px;padding:0 18px;border:2px solid var(--verde);border-radius:12px;background:var(--bg);color:var(--link);font-weight:700;cursor:pointer}:root .linha .sec{border-color:var(--line);font-weight:400}#mais{width:100%;margin-bottom:18px;border-color:var(--link)}
+.so-papel{display:none}.folha{margin-top:28px;background:#fff;color:#1d3327;border-radius:20px;padding:clamp(20px,3vw,36px)}.folha h2{margin-bottom:10px}.folha h3{margin:22px 0 6px}.folha table{width:100%;border-collapse:collapse;margin-top:12px}.folha th,.folha td{border-bottom:1px solid #8fa094;padding:9px 6px;text-align:left;vertical-align:top}.folha th:last-child,.folha td:last-child{text-align:right;font-variant-numeric:tabular-nums}.folha tfoot td{font-weight:700}@media(max-width:480px){.folha table{font-size:15px}}@media(max-width:360px){.folha{padding:16px}.folha table{font-size:14px}.folha th,.folha td{padding-inline:2px}.folha td:first-child{overflow-wrap:anywhere}}.folha .alerta{border:2px solid #1d3327;border-radius:8px;padding:10px 12px;margin-top:20px;max-width:none;break-inside:avoid}.folha ul{list-style:none;padding:0;margin:0}.folha .cx li{padding-left:28px;position:relative;margin-bottom:7px}.folha .cx li::before{content:"";position:absolute;left:0;top:5px;width:14px;height:14px;border:2px solid #1d3327}.folha .mao li{border-bottom:1px solid #8fa094;padding:9px 0 26px}.folha .sec{background:#fff;color:#22583a;border-color:#22583a;margin-top:20px}.folha :focus-visible{outline-color:#1d3327;box-shadow:none}
+@media print{body.tem-folha .rev,body.tem-folha header,body.tem-folha footer,body.tem-folha .hero,body.tem-folha .grid,body.tem-folha .skip,body.tem-folha .so-tela{display:none!important}body.tem-folha,body.tem-folha .work{background:#fff!important;padding:0!important}body.tem-folha .folha{margin:0;padding:0;border-radius:0;font-size:11pt}.folha tr,.folha li{break-inside:avoid}.folha h3{break-after:avoid}
+.folha .so-papel{display:inline}.folha p{max-width:none;line-height:1.35}.folha h2{font-size:17pt;margin-bottom:6px}.folha h3{font-size:13pt;margin:12px 0 4px}.folha table{margin-top:8px;font-size:11pt;line-height:1.3}.folha th,.folha td{padding:5px 6px}.folha .cx li{margin-bottom:3px;line-height:1.35}.folha .alerta{margin-top:12px;padding:7px 12px}
+.folha .bloco{break-inside:avoid}.folha .mao{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}.folha .mao li{padding:6px 0 32px;line-height:1.3}.folha .mao li:last-child{grid-column:1/-1}.folha .mao li:nth-child(4){grid-column:auto}}
+fieldset{border:0;padding:0;margin:0 0 24px}legend,label.q{font-weight:700;padding:0;display:block;margin-bottom:8px;font-size:18px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg label{position:relative;display:grid;cursor:pointer;font-size:16px}.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{position:relative;display:grid;place-items:center;min-height:52px;padding:10px 4px 4px;border:2px solid var(--line);border-radius:12px;text-align:center}
+.seg input:checked+span{background:var(--sel);border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde);font-weight:700}
+.seg input:checked+span::before{content:"";position:absolute;top:5px;left:11px;width:5px;height:9px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.seg input:focus+span{outline:3px solid var(--ink);outline-offset:3px}
+.f{margin-bottom:22px}.in{display:flex;align-items:center;border:2px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.in:focus-within{outline:3px solid var(--ink);outline-offset:2px}.in span{padding:0 14px;color:var(--soft);flex:none}
+.in input{flex:1;width:100%;border:0;background:none;color:inherit;min-height:54px;font-size:22px;padding:0 14px;outline:none!important;box-shadow:none!important}
+.in span:first-child+input{padding-left:0}
+.hint{font-size:15px;color:var(--soft);margin-top:6px}.err{color:var(--err);background:var(--errbg);font-weight:700;font-size:16px;margin-top:8px;padding:8px 12px 8px 44px;border:2px dashed var(--err);border-radius:8px;position:relative}.err::before{content:"!";content:"!"/"";position:absolute;left:11px;top:9px;width:22px;height:22px;border:2px solid var(--err);border-radius:50%;display:grid;place-items:center;font-size:15px;line-height:1}
+.bad .in{border:3px dashed var(--err)}
+.go{width:100%;min-height:58px;border:0;border-radius:14px;background:var(--verde);color:#fff;font-weight:700;font-size:20px;cursor:pointer;box-shadow:0 4px 0 #1f4a32}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #1f4a32}
+.lim{display:block;margin:14px auto 0;min-height:44px;padding:0 14px;border:0;background:none;color:var(--link);text-decoration:underline;cursor:pointer}
+.priv{font-size:15px;color:var(--soft);margin-top:10px}
+.pad{position:relative;padding-top:52px;background:radial-gradient(circle at 50% 50%,var(--faixa) 6px,transparent 7px) 0 8px/34px 30px repeat-x,var(--card)}
+.pad h2{font-size:24px;margin-bottom:10px}
+.sum{list-style:none;margin:16px 0 0;padding:0}.sum li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.sum b{text-align:right;font-variant-numeric:tabular-nums;margin-left:auto}.blank b{color:var(--soft);font-weight:400}
+.fit{container-type:inline-size}.big,.mid{white-space:nowrap}.big{font:700 min(52px,calc(100cqi / (var(--n) * .66)))/1.15 ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",sans-serif;font-variant-numeric:tabular-nums;margin:2px 0 14px}
+.mid{font-size:min(26px,calc(100cqi / (var(--n) * .66)));font-weight:700}.no{background:var(--sol);border:1px solid #bba94f;border-radius:12px;padding:14px 16px;margin:18px 0}
+.zero{margin-top:14px}.pad h4{font-size:17px;margin:20px 0 4px}.gap{margin-top:8px}.lk{list-style:none;padding:0;margin:0 0 12px}.lk a{display:inline-block;padding:10px 0}#agora{margin-top:26px;padding-top:4px;border-top:4px solid var(--verde)}.pad h3{margin-top:22px}.pad ul.er{list-style:none;padding:0;margin:14px 0 0}.er a{display:inline-block;padding:10px 0}.pad ul.t{padding-left:20px;margin:8px 0 0}.t li{margin-bottom:6px}
+@media(max-width:480px){nav a{font-size:15px;padding:10px 7px}nav{margin-inline:-7px}.seg label{font-size:16px}}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+/* celular em pe e deitado */
+.in input{scroll-margin:120px 0 130px}
+@media screen and (max-width:900px),screen and (max-height:500px){
+.bar{padding-top:8px;gap:0 20px}.logo{font-size:19px;min-height:44px;padding:12px 13px}nav a{padding-block:9px}.ind{font-size:14px;padding-top:0;line-height:1.35}
+h1{font-size:26px}.hero{padding-top:10px;padding-bottom:36px}.hero p{font-size:16px;line-height:1.4;margin-top:6px}.mini{padding-bottom:20px}
+.grid{margin-top:-24px;gap:16px}.work{padding-bottom:28px}form,.pad,.modo{border-radius:16px;padding:16px}.modo{margin-bottom:10px;padding-block:12px!important}
+fieldset{margin-bottom:16px}legend,label.q{font-size:17px;line-height:1.3;margin-bottom:6px}.seg span{line-height:1.2;padding:15px 2px 5px}.modo .seg span{min-height:48px}.seg input:checked+span::before{top:3px;left:9px}
+.f{margin-bottom:18px}.hint,.priv{line-height:1.4}.aviso{line-height:1.4;padding:10px 12px;margin-bottom:14px}.pad{padding-top:46px}
+#ir-folha,#agora>p>a{display:inline-block;padding:10px 0}}
+@media screen and (max-width:380px){h1{font-size:24px}.hero{padding-top:6px}fieldset{margin-bottom:12px}.modo{padding-block:10px!important}.seg{gap:6px}.seg label{font-size:15px}.seg span{padding:14px 0 4px}fieldset.linha{padding-inline:10px}}
+@media screen and (max-width:310px){.seg,.modo .seg{grid-template-columns:minmax(0,1fr)}.seg span{padding:10px 24px}}
+@media screen and (min-width:560px) and (max-width:900px){#form,fieldset.linha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start}#form>:not(.f),.linha>:not(.f){grid-column:1/-1}label.q{display:flex;align-items:flex-end;min-height:2.6em}}
+</style>
+<div id="v-calcular" class="view">
+<section class="band hero"><h1 tabindex="-1">Quanto você ganha em um ano?</h1><p>Comece por essa conta. Ela é uma projeção: ajuda a tirar a dúvida, mas não responde sozinha se você vai pagar imposto.</p></section>
+<section class="band work"><div class="grid"><div>
+<div class="modo"><fieldset><legend>Quantas rendas você quer colocar?</legend><div class="seg">
+<label><input type="radio" name="modo" id="m-uma" value="uma" checked><span>Uma renda</span></label>
+<label><input type="radio" name="modo" id="m-varias" value="varias"><span>Até 5 rendas</span></label></div></fieldset></div>
+<form id="form" novalidate autocomplete="off" aria-label="Conta do ano">
+<fieldset><legend>Você recebe como?</legend><div class="seg">
+<label><input type="radio" name="per" id="p-dia" value="dia" checked><span>Por dia</span></label>
+<label><input type="radio" name="per" id="p-semana" value="semana"><span>Por semana</span></label>
+<label><input type="radio" name="per" id="p-mes" value="mes"><span>Por mês</span></label></div></fieldset>
+<div class="f" id="f-val"><label class="q" for="val" id="l-val"></label><div class="in"><span aria-hidden="true">R$</span><input id="val" spellcheck="false" inputmode="decimal" enterkeyhint="go" aria-describedby="e-val h-val" aria-required="true"></div><p class="hint" id="h-val">Valor cheio, antes de tirar passagem, material ou outro gasto. Se varia, use uma média. Se não recebeu nada, escreva 0. Centavos com vírgula ou ponto: 100,50 ou 100.50. Para mil, escreva 1000 ou 1.000.</p><p class="err" id="e-val" hidden></p></div>
+<div class="f" id="f-dias"><label class="q" for="dias">Quantos dias você trabalha por semana?</label><div class="in"><input id="dias" spellcheck="false" inputmode="numeric" enterkeyhint="go" aria-describedby="e-dias h-dias" aria-required="true"><span aria-hidden="true">dias</span></div><p class="hint" id="h-dias">De 0 a 7, sem vírgula. Some todas as casas ou clientes.</p><p class="err" id="e-dias" hidden></p></div>
+<div class="f" id="f-vezes"><label class="q" for="vezes" id="l-vezes"></label><div class="in"><input id="vezes" spellcheck="false" inputmode="numeric" enterkeyhint="go" aria-describedby="e-vezes h-vezes" aria-required="true"><span aria-hidden="true" id="u-vezes"></span></div><p class="hint" id="h-vezes"></p><p class="err" id="e-vezes" hidden></p></div>
+<button class="go">Fazer a conta</button><button type="button" class="lim" id="limpar">Limpar tudo</button>
+<p class="priv">Esta é uma prévia: use só valores inventados e não escreva nome nem CPF. O tratamento de dados do site e da hospedagem ainda vai ser verificado.</p>
+</form>
+<form id="varias" novalidate autocomplete="off" aria-label="Conta com mais de uma renda" hidden>
+<p class="aviso"><strong>Coloque cada renda uma vez só.</strong> Se o dinheiro de um cliente já entrou por dia, não repita por semana ou por mês. Não escreva nomes: as rendas são só numeradas.</p>
+<div id="linhas"></div>
+<button type="button" class="sec" id="mais">Adicionar outra renda</button><p class="hint" id="cheio" hidden>Você chegou ao limite de 5 rendas. Para colocar outra, remova uma.</p>
+<button class="go">Somar as rendas</button><button type="button" class="lim" id="limparv">Limpar tudo</button>
+<p class="priv">Esta é uma prévia: use só valores inventados e não escreva nome nem CPF. O tratamento de dados do site e da hospedagem ainda vai ser verificado.</p>
+</form></div>
+<section class="pad" id="pad" aria-label="Resultado da conta"></section>
+</div><section class="folha" id="folha" aria-labelledby="folha-t" hidden></section>
+<section class="convite" id="convite" aria-labelledby="convite-t"><h2 id="convite-t">Quer saber quando a lei mudar?</h2><p>É opcional. A conta funciona sem e-mail.</p><button type="button" class="sec" id="abrir-avisos" aria-haspopup="dialog">Ver aviso por e-mail (demonstração)</button></section></section></div>
+<p class="sr" id="live" role="status"></p>
+<dialog id="avisos" aria-labelledby="av-t" aria-describedby="av-demo"><div class="dtop"><h2 id="av-t" tabindex="-1">Avisos sobre a lei</h2><button type="button" id="av-x">Fechar</button></div><div class="dcor">
+<div id="av-1"><p class="demo" id="av-demo"><strong>Isto é uma demonstração.</strong> Esta página não envia nem guarda o e-mail, e ninguém fica inscrito. Use um e-mail inventado.</p>
+<p>A ideia é avisar quando mudar alguma lei explicada neste site. É opcional: a conta funciona sem e-mail.</p>
+<form id="av-form" novalidate autocomplete="off" aria-label="Demonstração do pedido de avisos">
+<div class="f" id="f-av-email"><label class="q" for="av-email">E-mail inventado</label><div class="in"><input id="av-email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-describedby="e-av-email h-av-email" aria-required="true"></div><p class="hint" id="h-av-email">Exemplo: ana@exemplo.com</p><p class="err" id="e-av-email" hidden></p></div>
+<button class="go">Testar sem enviar</button><button type="button" class="sec" id="av-nao">Agora não</button>
+<p class="priv">Na versão de verdade, este espaço precisa dizer quem cuida do e-mail, para que ele será usado e como sair da lista.</p></form></div>
+<div id="av-2" hidden><p class="demo"><strong>Nenhuma inscrição foi feita.</strong> O e-mail digitado não foi enviado e já foi apagado do campo.</p><p>Aqui termina a demonstração. Você não vai receber mensagens.</p><button type="button" class="sec" id="av-fim" style="margin-top:16px">Voltar para a conta</button></div>
+</div></dialog>
+
+<style>
+.txt{display:grid;gap:22px}.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:24px}
+.steps .n{font-size:22px;font-weight:700;background:var(--sol);color:#1d3327;padding:12px 14px;border-radius:12px;margin:10px 0}
+.pk{background:var(--faixa)}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:20px}.two ul{padding-left:20px;margin:10px 0 0}.two li{margin-bottom:8px}
+.mini{padding-bottom:clamp(28px,4.5vw,60px)}
+.src{list-style:none;padding:0;margin:20px 0 0}.pk .src li{border-color:currentColor}.src li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:18px 0;border-top:2px solid var(--rule)}
+.tag{font-size:15px;font-weight:700;border:2px dashed currentColor;border-radius:10px;padding:4px 10px}
+.src .lk{grid-column:1/-1;margin:0}.src .lk li{display:block;border:0;padding:0}.src p{grid-column:1/-1;max-width:72ch;color:var(--ink);font-size:16px}
+footer{background:var(--top);font-size:16px}
+@media(max-width:680px){.steps,.two{grid-template-columns:minmax(0,1fr)}.src li{grid-template-columns:minmax(0,1fr)}.tag{justify-self:start}}
+</style>
+<div id="v-como-funciona" class="view" hidden>
+<section class="band hero mini"><h1 tabindex="-1">Como a conta funciona</h1><p>É multiplicação simples. Você pode conferir com a calculadora do celular.</p></section>
+<section class="band"><h2>De onde sai o valor do ano</h2><div class="steps">
+<div><h3>Recebe por dia</h3><p class="n">valor × dias por semana × semanas no ano</p></div>
+<div><h3>Recebe por semana</h3><p class="n">valor × semanas no ano</p></div>
+<div><h3>Recebe por mês</h3><p class="n">valor × meses no ano</p></div></div>
+<p>A média do mês é o valor do ano dividido por 12, mesmo que você não receba em todos os meses. Zero vale como resposta; campo vazio, não.</p>
+<p style="margin-top:14px"><strong>Com mais de uma renda:</strong> fazemos a conta de cada uma, somamos os totais do ano e dividimos a soma por 12. Se uma linha tiver erro, nada é somado até você corrigir ou remover a linha.</p></section>
+<section class="band pk"><h2>O que a conta faz e o que não faz</h2><div class="two">
+<div><h3>Faz</h3><ul><li>Projeta quanto entraria no ano se o ritmo não mudar.</li><li>Mostra cada passo da conta.</li><li>Deixa você trocar os números e tentar de novo.</li></ul></div>
+<div><h3>Não faz</h3><ul><li>Não diz se você tem ou não imposto a pagar.</li><li>Não diz se você precisa abrir empresa ou MEI.</li><li>Não desconta gastos. Só soma as rendas que você informar.</li><li>Não substitui um contador nem o atendimento oficial.</li></ul></div></div></section></div>
+
+<div id="v-fontes" class="view" hidden>
+<section class="band hero mini"><h1 tabindex="-1">Fontes e orientações</h1><p>Texto ainda sem revisão profissional, feito a partir de resumos das páginas oficiais. Nem todos os documentos foram conferidos integralmente. Ele explica as regras em geral e não diz o que vale para o seu caso.</p></section>
+<section class="band"><h2>O que as fontes dizem</h2><ul class="src" id="temas"></ul></section>
+<section class="band pk"><h2>O que ainda falta conferir</h2><ul class="src" id="orgaos"></ul></section></div>
+</main>
+<footer class="band"><p>Este site não é do governo. A conta é uma projeção para você se organizar, não uma orientação jurídica ou contábil.</p></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const P={
+ dia:{val:'Quanto você recebe por dia?',vezes:'Em quantas semanas do ano você trabalha?',u:'semanas',max:52,hint:'Número inteiro de 0 a 52, sem vírgula. O ano tem cerca de 52 semanas; tire férias e épocas paradas. Trabalha uma semana sim, outra não? Use 26.',nome:'Valor por dia'},
+ semana:{val:'Quanto você recebe por semana?',vezes:'Em quantas semanas do ano você recebe?',u:'semanas',max:52,hint:'Número inteiro de 0 a 52, sem vírgula. O ano tem cerca de 52 semanas; tire férias e épocas paradas.',nome:'Valor por semana'},
+ mes:{val:'Quanto você recebe por mês?',vezes:'Em quantos meses do ano você recebe?',u:'meses',max:12,hint:'Número inteiro de 0 a 12, sem vírgula. Tire os meses parados.',nome:'Valor por mês'}};
+const novo=()=>({dia:{val:'',dias:'',vezes:''},semana:{val:'',dias:'',vezes:''},mes:{val:'',dias:'',vezes:''}});
+let mem=novo(),per='dia',estado='inicial',espera=0;
+// limpa e reescreve: assim um aviso igual ao anterior volta a ser uma mudança na região de status
+const anunciar=t=>{clearTimeout(espera);$('live').textContent='';if(t)espera=setTimeout(()=>{$('live').textContent=t},150)};
+// varias rendas: rascunho so em variaveis; cada linha tem um codigo interno sem relacao com a pessoa
+let modo='uma',regs=[],seq=0;const MAX=5;
+const campos=()=>per==='dia'?['val','dias','vezes']:['val','vezes'];
+
+function erro(id,msg){$('f-'+id).classList.toggle('bad',!!msg);$('e-'+id).hidden=!msg;$('e-'+id).textContent=msg?'Atenção: '+msg:'';msg?$(id).setAttribute('aria-invalid','true'):$(id).removeAttribute('aria-invalid')}
+function mostrar(){ // cada forma de receber guarda o próprio rascunho, só na memória da página
+ const c=P[per];if(!$('p-'+per).checked)$('p-'+per).checked=true;$('l-val').textContent=c.val;$('l-vezes').textContent=c.vezes;$('u-vezes').textContent=c.u;$('h-vezes').textContent=c.hint;$('f-dias').hidden=per!=='dia';
+ for(const k of['val','dias','vezes']){$(k).value=mem[per][k];erro(k,'')}}
+
+const neg=s=>/^[-−–]|^R\$\s*[-−–]/i.test(s);
+function lerValor(t){const s=t.trim();if(!s)return{e:'escreva quanto você recebe.'};if(neg(s))return{e:'o valor não pode ser negativo.'};
+ let n=s.replace(/^R\$\s*/i,'');
+ // um unico ponto seguido de 1 ou 2 numeros no fim e separador de centavos; com 3 numeros continua sendo milhar
+ if(/^\d+\.\d{1,2}$/.test(n))n=n.replace('.',',');
+ if(/^[\d.]+,\d{3,}$/.test(n))return{e:'use no máximo dois números depois da vírgula. Exemplo: 1.250,50.'};
+ if(!/^([1-9]\d{0,2}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(n))return{e:/^[\d.,]*\d[\d.,]*$/.test(n)?'não deu para entender o ponto ou a vírgula. Escreva como 100,50, 100.50 ou 1.250,50.':'use só números, com vírgula ou ponto nos centavos. Exemplo: 1.250,50.'};
+ const[a,b='']=n.split(',');const c=Number(a.replace(/\./g,''))*100+Number(b.padEnd(2,'0'));
+ if(c>1e8)return{e:'esta prévia aceita até R$ 1.000.000,00. Confira se não sobrou um zero.'};return{v:c}}
+function lerInteiro(t,max,u){const s=t.trim();if(!s)return{e:`escreva a quantidade de ${u}.`};if(neg(s))return{e:`a quantidade de ${u} não pode ser negativa.`};
+ if(/^\d+[.,/]\d+$/.test(s))return{e:`use um número inteiro de ${u}, sem fração.`};if(!/^\d+$/.test(s))return{e:'use só números, sem letras ou sinais.'};const n=Number(s);if(n>max)return{e:`use um número de 0 a ${max}.`};return{v:n}}
+
+const ext=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}<span class="sr"> (abre outra página)</span></a>`;
+const G='https://www.gov.br/',L={mei:G+'empresas-e-negocios/pt-br/empreendedor/perguntas-frequentes',ir:G+'pt-br/servicos/apurar-carne-leao',inss:G+'pt-br/servicos/realizar-inscricao-no-inss',lc123:'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm',lc214:'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',lc238:'https://www2.camara.leg.br/legin/fed/leicom/2026/leicomplementar-238-21-outubro-2026-800071-publicacaooriginal-181678-pl.html',dec:'https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2026/decreto/d13140.htm',diar:'https://agenciagov.ebc.com.br/noticias/202312/sou-diarista-tenho-beneficios-pelo-inss'};
+// texto fixo: igual para qualquer valor, sem comparar renda com limite
+const AGORA=`<div id="agora"><h3>E agora?</h3>
+<p>Esta conta não decide nada sozinha. O próximo passo é entender a sua situação.</p>
+<h4>Preciso virar MEI?</h4><p>MEI é uma opção para quem cumpre os requisitos, como ter uma atividade permitida. O valor que você recebe, sozinho, não obriga ninguém a virar MEI.</p>
+<h4>São assuntos diferentes</h4><ul class="t"><li><strong>Imposto de Renda:</strong> depende, por exemplo, de quanto você recebe e de quem paga você.</li><li><strong>INSS:</strong> é a contribuição para a previdência, com regras próprias.</li><li><strong>CBS e IBS:</strong> são os novos tributos sobre a venda de produtos e serviços.</li></ul><p class="gap">Estar fora de um não quer dizer estar fora dos outros.</p>
+<h4>O que levar ao contador ou ao atendimento oficial</h4><ul class="t"><li>O que você faz: sua atividade.</li><li>Quem paga você: pessoas ou empresas, e quantos dias por semana em cada lugar.</li><li>Se tem outras receitas, como salário, aluguel ou benefício.</li><li>Quando você começou.</li><li>Se já é MEI ou participa de alguma empresa.</li><li>Esta conta e os recibos que tiver.</li></ul>
+<h4>Onde consultar</h4><ul class="lk"><li>${ext(L.mei,'Portal do Empreendedor: perguntas sobre MEI')}</li><li>${ext(L.ir,'Receita Federal: carnê-leão, o imposto de renda mensal')}</li><li>${ext(L.inss,'INSS: fazer a inscrição')}</li></ul>
+<p>Este resumo ainda não foi revisado por profissional jurídico ou contábil. <a href="#fontes">Veja as leis e o que falta conferir</a>.</p></div>`;
+const linhas=(r,b)=>`<ul class="sum${b?' blank':''}">${r.map(([a,v])=>`<li><span>${a}</span><b>${v}</b></li>`).join('')}</ul>`;
+const brancos=()=>{if(modo==='varias'){const cheia=g=>camposL(g).every(k=>g.m[g.per][k].trim());return linhas([...regs.map((g,i)=>[`Renda ${i+1}`,cheia(g)?'preenchida':'a preencher']),['Total do ano','aparece aqui']],1)}const m=k=>mem[per][k].trim()?'preenchido':'a preencher',r=[[P[per].nome,m('val')]];if(per==='dia')r.push(['Dias por semana',m('dias')]);r.push([P[per].u==='meses'?'Meses no ano':'Semanas no ano',m('vezes')],['Total do ano','aparece aqui']);return linhas(r,1)};
+const rot=k=>{const l=$(k).closest('.linha');return(l?l.querySelector('legend').textContent+': ':'')+$(k).labels[0].textContent};
+const semFolha=()=>{$('folha').hidden=true;$('folha').innerHTML='';document.body.classList.remove('tem-folha')};
+function painel(e,d){const antes=estado;estado=e;semFolha();const T={inicial:['Sua conta vai aparecer aqui',`Preencha os campos e toque em “${modo==='varias'?'Somar as rendas':'Fazer a conta'}”.`],mudou:['Você mudou os dados',`Apagamos a conta anterior para não confundir. Toque em “${modo==='varias'?'Somar as rendas':'Fazer a conta'}” para ver a nova.`]};
+ if(T[e]){$('pad').innerHTML=`<h2 id="pad-t">${T[e][0]}</h2><p>${T[e][1]}</p>${brancos()}`;if(e!=='mudou')anunciar('');else if(antes!=='mudou')anunciar(T[e].join('. '));return}
+ if(e==='erro'){const q=d.length===1?'Falta arrumar 1 campo':`Falta arrumar ${d.length} campos`;$('pad').innerHTML=`<h2 id="pad-t">${q}</h2><p>Ainda não fizemos nenhuma conta. Toque em um item para ir até o campo.</p><ul class="er">${d.map(([k,m])=>`<li><a href="#calcular" data-k="${k}">${rot(k)}</a><br>${m[0].toUpperCase()+m.slice(1)}</li>`).join('')}</ul>`;anunciar(`${q}. ${rot(d[0][0])} ${d[0][1][0].toUpperCase()+d[0][1].slice(1)}`);return}
+ const{v,dias,vezes}=d,c=P[per],sem=per==='dia'?v*dias:v,ano=sem*vezes,med=Math.round(ano/12),pl=(n,s,p)=>`${n} ${n===1?s:p}`;
+ const uv=c.u==='meses'?pl(vezes,'mês','meses'):pl(vezes,'semana','semanas'),r=[];
+ if(per==='dia')r.push([`${brl(v)} × ${pl(dias,'dia','dias')} por semana`,brl(sem)]);
+ r.push([`${brl(sem)} × ${uv} no ano`,brl(ano)],[`${brl(ano)} ÷ 12 meses`,(ano%12?'cerca de ':'')+brl(med)]);
+ const zs=[v===0&&'o valor recebido é zero',dias===0&&'os dias por semana são zero',vezes===0&&`${c.u==='meses'?'os meses':'as semanas'} no ano são zero`].filter(Boolean);
+ const zero=zs.length?`<p class="zero">Deu zero porque ${zs.join(' e ')}. Se não era isso, corrija e refaça a conta.</p>`:'';
+ anunciar('');
+ $('pad').innerHTML=`<h2 id="pad-t" tabindex="-1">Projeção para um ano<span class="sr">: ${brl(ano)}. Média por mês: ${ano%12?'cerca de ':''}${brl(med)}. É uma projeção, não um diagnóstico.</span></h2><div class="fit"><p class="big" style="--n:${brl(ano).length}">${brl(ano)}</p><p>Média por mês${ano%12?' (arredondada)':''}</p><p class="mid" style="--n:${brl(med).length}">${brl(med)}</p></div>${zero}
+<p class="no"><strong>Isto é uma projeção, não um diagnóstico.</strong> Ela não diz se você tem imposto a pagar nem se precisa abrir empresa.</p>
+<h3>Como chegamos nesse número</h3>${linhas(r)}
+<h3>O que estamos supondo</h3><ul class="t"><li>Você recebe sempre o mesmo valor, no mesmo ritmo, durante ${uv} do ano.</li><li>É o valor cheio, sem descontar gastos.</li><li>Outras rendas não entram na conta.</li></ul>
+${AGORA}`}
+
+const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
+const irAoResultado=()=>{$('pad-t').focus({preventScroll:true});$('pad').scrollIntoView({block:'nearest'});if($('pad').getBoundingClientRect().top<0||innerWidth<=900)$('pad').scrollIntoView({block:'start'})};
+// ---- varias rendas
+const camposL=g=>g.per==='dia'?['val','dias','vezes']:['val','vezes'];
+const htmlLinha=g=>{const i=g.id,cp=(k,q,pre,suf,dica)=>`<div class="f" id="f-${k}-${i}"><label class="q" for="${k}-${i}" id="l-${k}-${i}">${q}</label><div class="in">${pre?`<span aria-hidden="true">${pre}</span>`:''}<input id="${k}-${i}" spellcheck="false" inputmode="${k==='val'?'decimal':'numeric'}" enterkeyhint="go" aria-describedby="e-${k}-${i} h-${k}-${i}" aria-required="true">${suf===null?'':`<span aria-hidden="true" id="u-${k}-${i}">${suf}</span>`}</div><p class="hint" id="h-${k}-${i}">${dica}</p><p class="err" id="e-${k}-${i}" hidden></p></div>`;
+ return `<legend></legend><fieldset><legend>Você recebe como?</legend><div class="seg">${[['dia','Por dia'],['semana','Por semana'],['mes','Por mês']].map(([v,t])=>`<label><input type="radio" name="per-${i}" id="p-${v}-${i}" value="${v}"><span>${t}</span></label>`).join('')}</div></fieldset>${cp('val','','R$',null,'Valor cheio, antes de tirar gastos. Se não recebeu nada, escreva 0. Centavos com vírgula ou ponto: 100,50 ou 100.50. Para mil, escreva 1000 ou 1.000.')}${cp('dias','Quantos dias você trabalha por semana?','','dias','De 0 a 7, sem vírgula. Só os dias desta renda.')}${cp('vezes','','','','')}<button type="button" class="sec" id="rm-${i}"></button>`};
+function mostrarL(g){const i=g.id,c=P[g.per];$(`p-${g.per}-${i}`).checked=true;$('l-val-'+i).textContent=c.val;$('l-vezes-'+i).textContent=c.vezes;$('u-vezes-'+i).textContent=c.u;$('h-vezes-'+i).textContent=c.hint;$('f-dias-'+i).hidden=g.per!=='dia';for(const k of['val','dias','vezes']){$(k+'-'+i).value=g.m[g.per][k];erro(k+'-'+i,'')}}
+function numerar(){regs.forEach((g,n)=>{const l=$('linha-'+g.id);l.querySelector('legend').textContent=`Renda ${n+1}`;const b=$('rm-'+g.id);b.textContent=`Remover renda ${n+1}`;b.hidden=regs.length===1});$('mais').hidden=regs.length>=MAX;$('cheio').hidden=regs.length<MAX}
+function nova(per='dia',v){const g={id:'r'+(++seq),per,m:novo()};if(v)Object.assign(g.m[per],v);regs.push(g);const el=document.createElement('fieldset');el.className='linha';el.id='linha-'+g.id;el.innerHTML=htmlLinha(g);$('linhas').append(el);mostrarL(g);
+ el.querySelectorAll('[type=radio]').forEach(x=>x.addEventListener('change',()=>{g.per=x.value;mostrarL(g);mudou()}));
+ for(const k of['val','dias','vezes'])$(k+'-'+g.id).addEventListener('input',()=>{g.m[g.per][k]=$(k+'-'+g.id).value;erro(k+'-'+g.id,'');if(estado==='mudou')$('pad').querySelector('.sum').outerHTML=brancos();else mudou()});
+ $('rm-'+g.id).addEventListener('click',()=>remover(g));numerar();return g}
+const foca=g=>$(`p-${g.per}-${g.id}`).focus();
+function remover(g){if(regs.length===1)return;const n=regs.indexOf(g),tinha=estado==='resultado';regs.splice(n,1);$('linha-'+g.id).remove();numerar();mudou();anunciar(`Renda ${n+1} removida. ${regs.length===1?'Ficou 1 renda.':`Ficaram ${regs.length} rendas, numeradas de novo.`}${tinha?' A conta anterior foi apagada.':''}`);foca(regs[Math.min(n,regs.length-1)])}
+function zerarV(){regs=[];$('linhas').innerHTML='';nova();painel('inicial')}
+function usarModo(m){modo=m;$('m-'+m).checked=true;$('form').hidden=m!=='uma';$('varias').hidden=m!=='varias'}
+function calcularV(foco=true){const ruins=[],ok=[];for(const g of regs){const c=P[g.per],i=g.id,x={val:lerValor($('val-'+i).value),vezes:lerInteiro($('vezes-'+i).value,c.max,c.u)};if(g.per==='dia')x.dias=lerInteiro($('dias-'+i).value,7,'dias');
+  for(const k of camposL(g)){erro(k+'-'+i,x[k].e);if(x[k].e)ruins.push([k+'-'+i,x[k].e])}ok.push({per:g.per,v:x.val.v,dias:x.dias?.v,vezes:x.vezes.v})}
+ if(ruins.length){painel('erro',ruins);if(foco)$(ruins[0][0]).focus();return}
+ resultadoV(ok);if(foco)irAoResultado()}
+function resultadoV(L){estado='resultado';anunciar('');const T=L.map((x,i)=>{const u=x.per==='mes'?pl(x.vezes,'mês','meses'):pl(x.vezes,'semana','semanas');return{n:`Renda ${i+1}`,c:`${brl(x.v)} por ${x.per==='mes'?'mês':x.per} × ${x.per==='dia'?pl(x.dias,'dia','dias')+' por semana × ':''}${u} no ano`,t:x.v*(x.per==='dia'?x.dias:1)*x.vezes}});
+ const ano=T.reduce((a,x)=>a+x.t,0),med=Math.round(ano/12),ar=ano%12?'cerca de ':'';
+ const vistos={},rep=[];L.forEach((x,i)=>{const k=[x.per,x.v,x.dias,x.vezes].join();if(k in vistos)rep.push(`Renda ${vistos[k]+1} e Renda ${i+1}`);else vistos[k]=i});
+ const zero=T.filter(x=>!x.t).map(x=>x.n);
+ const alerta=(rep.length?`<p class="zero"><strong>Confira:</strong> ${rep.join('; ')} têm os mesmos números. Se for a mesma renda repetida, remova uma.</p>`:'')+(zero.length?`<p class="zero">${zero.join(', ')}: deu zero porque o valor ou a frequência é zero. Se não era isso, corrija e some de novo.</p>`:'');
+ $('pad').innerHTML=`<h2 id="pad-t" tabindex="-1">Projeção para um ano<span class="sr">: ${brl(ano)}, somando ${pl(L.length,'renda','rendas')}. Média por mês: ${ar}${brl(med)}. É uma projeção, não um diagnóstico.</span></h2><div class="fit"><p class="big" style="--n:${brl(ano).length}">${brl(ano)}</p><p>Média por mês${ano%12?' (arredondada)':''}</p><p class="mid" style="--n:${brl(med).length}">${brl(med)}</p></div>${alerta}
+<p class="no"><strong>Isto é uma projeção, não um diagnóstico.</strong> Ela não diz se você tem imposto a pagar, se deve ser MEI nem se tem alguma obrigação.</p>
+<h3>Como chegamos nesse número</h3>${linhas([...T.map(x=>[`<strong>${x.n}</strong><br>${x.c}`,brl(x.t)]),['Soma das rendas no ano',brl(ano)],[`${brl(ano)} ÷ 12 meses`,ar+brl(med)]])}
+<h3>O que estamos supondo</h3><ul class="t"><li>Cada renda segue sempre no mesmo valor e no mesmo ritmo.</li><li>São valores cheios, sem descontar gastos.</li><li>Nenhuma renda foi colocada duas vezes.</li></ul>
+<p style="margin-top:14px"><a href="#folha" id="ir-folha">Ver o resumo para imprimir</a></p>
+${AGORA}`;
+ $('folha').innerHTML=`<h2 id="folha-t" tabindex="-1">Resumo das rendas para levar ao atendimento</h2><p>Projeção bruta, feita com os números informados por quem preencheu e supondo ritmo constante. Não é diagnóstico de imposto, de MEI nem de obrigação, e não foi revisada por profissional jurídico ou contábil.</p><p><strong>Prévia de teste, com valores fictícios.<span class="so-papel"> Não coloque nome, CPF nem endereço nesta folha.</span></strong></p>
+<table><thead><tr><th scope="col">Renda e conta</th><th scope="col">Total no ano</th></tr></thead><tbody>${T.map(x=>`<tr><td><strong>${x.n}</strong><br>${x.c}</td><td>${brl(x.t)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Soma no ano</td><td>${brl(ano)}</td></tr><tr><td>Média por mês (soma ÷ 12)</td><td>${ar}${brl(med)}</td></tr></tfoot></table>
+<h3>Confira antes de entregar</h3><ul class="cx"><li>Os valores são os cheios, antes de tirar gastos.</li><li>Cada renda aparece uma vez só.</li><li>Os dias, semanas e meses são os que você trabalha de verdade.</li></ul>
+<div class="bloco"><p class="alerta"><strong>Não coloque nome, CPF nem endereço nesta folha.</strong><span class="so-papel"><br>Resumo das rendas: prévia de teste com valores fictícios. Projeção bruta, não é diagnóstico.</span></p>
+<h3>Complete à mão, se quiser</h3><ul class="mao"><li>Atividade em cada renda</li><li>Quem paga: pessoas ou empresas (sem escrever nomes)</li><li>Quando começou</li><li>Já é MEI ou participa de alguma empresa?</li><li>Outras receitas, como salário, aluguel ou benefício</li></ul></div>
+<div class="so-tela"><p style="margin-top:18px">Prévia: use só valores inventados.</p><button type="button" class="sec" id="imprimir">Imprimir resumo</button><p style="margin-top:10px">Se nada abrir, use a opção Imprimir do seu navegador. Ele pode incluir data e endereço do arquivo na folha; para evitar, desative “Cabeçalhos e rodapés” na janela de impressão, se houver essa opção.</p></div>`;
+ $('folha').hidden=false;document.body.classList.add('tem-folha')}
+
+function calcular(foco=true){const r={val:lerValor($('val').value),vezes:lerInteiro($('vezes').value,P[per].max,P[per].u)};if(per==='dia')r.dias=lerInteiro($('dias').value,7,'dias');
+ const ruins=campos().filter(k=>r[k].e);campos().forEach(k=>erro(k,r[k].e));
+ if(ruins.length){painel('erro',ruins.map(k=>[k,r[k].e]));if(foco)$(ruins[0]).focus();return}
+ painel('resultado',{v:r.val.v,dias:r.dias?.v,vezes:r.vezes.v});if(foco)irAoResultado()}
+const mudou=()=>{if(estado==='resultado')painel('mudou');else if(estado==='erro')painel('inicial');else if(estado==='inicial')painel('inicial');else painel('mudou')};
+
+$('form').addEventListener('submit',e=>{e.preventDefault();calcular()});
+for(const k of['val','dias','vezes'])$(k).addEventListener('input',()=>{mem[per][k]=$(k).value;erro(k,'');if(estado==='mudou')$('pad').querySelector('.sum').outerHTML=brancos();else mudou()});
+document.querySelectorAll('[name=per]').forEach(x=>x.addEventListener('change',()=>{per=x.value;mostrar();mudou()}));
+$('pad').addEventListener('click',e=>{const a=e.target.closest('[data-k]');if(a){e.preventDefault();$(a.dataset.k).focus()}});
+const zerar=()=>{usarModo('uma');mem=novo();per='dia';mostrar();painel('inicial')};
+$('limpar').addEventListener('click',()=>{zerar();anunciar('Campos limpos.');$('val').focus()});
+
+document.querySelectorAll('[name=modo]').forEach(x=>x.addEventListener('change',()=>{const tinha=estado==='resultado'||estado==='mudou';usarModo(x.value);painel(tinha?'mudou':'inicial')}));
+$('varias').addEventListener('submit',e=>{e.preventDefault();calcularV()});
+$('mais').addEventListener('click',()=>{if(regs.length>=MAX)return;const tinha=estado==='resultado',g=nova();mudou();anunciar(`Renda ${regs.length} adicionada.${regs.length===MAX?' É o limite de 5 rendas.':''}${tinha?' A conta anterior foi apagada.':''}`);foca(g)});
+$('limparv').addEventListener('click',()=>{zerarV();anunciar('Campos limpos. Ficou 1 renda em branco.');foca(regs[0])});
+$('pad').addEventListener('click',e=>{if(e.target.id==='ir-folha'){e.preventDefault();$('folha').scrollIntoView({block:'start'});$('folha-t').focus({preventScroll:true})}});
+$('folha').addEventListener('click',e=>{if(e.target.id==='imprimir')print()});
+function exemploV(L){if(location.hash!=='#calcular')location.hash='calcular';rota(false);regs=[];$('linhas').innerHTML='';usarModo('varias');L.forEach(([p,v])=>nova(p,v));calcularV(false)}
+$('s-var').onclick=()=>exemploV([['dia',{val:'150,00',dias:'3',vezes:'48'}],['semana',{val:'700,00',vezes:'40'}],['mes',{val:'600,00',vezes:'6'}]]);
+$('s-verr').onclick=()=>exemploV([['dia',{val:'150,00',dias:'3',vezes:'48'}],['semana',{val:'',vezes:'60'}],['mes',{val:'-600',vezes:'6'}]]);
+function exemplo(o){zerar();mem.dia={...o};mostrar();if(location.hash!=='#calcular')location.hash='calcular';rota(false)}
+const ok={val:'180,00',dias:'4',vezes:'48'};
+$('s-ini').onclick=()=>exemplo({val:'',dias:'',vezes:''});
+$('s-err').onclick=()=>{exemplo({val:'-180',dias:'2,5',vezes:''});calcular(false)};
+$('s-res').onclick=()=>{exemplo(ok);calcular(false)};
+$('s-zero').onclick=()=>{exemplo({val:'0',dias:'3',vezes:'52'});calcular(false)};
+$('s-old').onclick=()=>{exemplo(ok);calcular(false);$('val').value=mem.dia.val='200,00';mudou()};
+
+const V=['calcular','como-funciona','fontes'];let atual='';
+function rota(foco){const h=location.hash.slice(1),v=V.includes(h)?h:'calcular';if(v===atual)return;atual=v;
+ V.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(foco){scrollTo(0,0);$('v-'+v).querySelector('h1').focus({preventScroll:true})}}
+addEventListener('hashchange',()=>rota(true));
+document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();location.hash='calcular';rota(false);$('val').focus()});
+
+const item=(t,ps,tag,ls=[])=>`<li><h3>${t}</h3><span class="tag">${tag}</span>${ps.map(p=>`<p>${p}</p>`).join('')}${ls.length?`<ul class="lk">${ls.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}</li>`;
+$('temas').innerHTML=[
+['MEI é obrigatório?',['A lei trata o MEI como opção. Há requisitos: por exemplo, ter ocupação permitida, não ser sócio, titular ou administrador de outra empresa e respeitar um limite de receita no ano.'],'Sem revisão profissional',[ext(L.lc123,'Lei Complementar 123/2006, art. 18-A (resumo consultado em 23/12/2026)'),ext(L.mei,'Portal do Empreendedor: requisitos (resumo de uma cópia de 04/11/2026)')]],
+['Qual será o limite do MEI em 2027?',['A Lei Complementar 238/2026 prevê R$&nbsp;110 mil para 2027. Mas o art. 3º condiciona o aumento a considerar essa perda de arrecadação na lei do Orçamento.','<strong>Não trate esse valor como confirmado.</strong> Ele também não é um limite para pagar ou não imposto.'],'Condição pendente',[ext(L.lc238,'Lei Complementar 238/2026, arts. 2º, 3º e 10 (resumo consultado em 23/12/2026)')]],
+['Quem não é MEI paga CBS e IBS?',['O art. 26, inciso IV, da Lei Complementar 214/2025 criou a figura do nanoempreendedor: pessoa física que não aderiu ao MEI e tem receita bruta abaixo da metade do limite do MEI. Em regra, ela não é contribuinte de CBS e IBS, mas pode escolher o regime regular.','<strong>A renda não basta.</strong> A lei manda observar também dois trechos do art. 18-A da Lei Complementar 123/2006: o § 4º, com situações que impedem a opção, como ter mais de um estabelecimento ou participar de outra empresa, e o § 4º-B, que deixa ao Comitê Gestor do Simples Nacional definir as atividades aceitas.','Esta é uma explicação geral. O site não diz se você é nanoempreendedor. A regra trata só de CBS e IBS, não de Imposto de Renda nem de INSS.'],'Sem revisão profissional',[ext(L.lc214,'Lei Complementar 214/2025, art. 26 (resumo consultado em 23/12/2026)'),ext(L.lc123,'Lei Complementar 123/2006, art. 18-A, §§ 4º e 4º-B (resumo consultado em 23/12/2026)')]],
+['O decreto dispensa CNPJ e nota?',['<strong>Não de forma geral.</strong> Para o nanoempreendedor, o art. 1º do Decreto 13.140/2026 afasta só duas exigências da União, previstas no Decreto 12.955/2026, que regulamenta a CBS:','1. a inscrição no CNPJ usada para o cadastro com identificação única (art. 105, § 3º, VI, “b”);<br>2. a emissão dos documentos fiscais eletrônicos do art. 115, VI, “b”.','Quem escolheu o regime regular de CBS e IBS fica fora dessa dispensa. Outras exigências de CNPJ ou de nota, inclusive do estado e da prefeitura, precisam ser vistas à parte.','<strong>Vigência:</strong> pelo art. 3º, o decreto entrou em vigor na data da publicação, 21/10/2026.','<strong>Efeitos para o IBS:</strong> pelo art. 1º, parágrafo único, II, começam em 1º/01/2029 e só depois de manifestação favorável do Comitê Gestor do IBS.','<strong>Data das exigências:</strong> no Decreto 12.955/2026, o art. 619, II, “f” e “g”, prevê que essas duas exigências produzam efeitos a partir de 1º/01/2027. Essa é a data das exigências. Falta conferir como ela se combina com as dispensas do Decreto 13.140/2026 e do Ato Conjunto nº 6/2026, e se houve alterações posteriores.'],'Combinação por conferir',[ext(L.dec,'Decreto 13.140/2026, arts. 1º a 3º (resumo consultado em 23/12/2026)'),ext('https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d12955.htm','Decreto 12.955/2026, arts. 105, 115 e 619 (resumo de trechos consultado em 23/12/2026)')]],
+['O que prevê o Ato Conjunto nº 6?',['<strong>Não é uma dispensa geral de CNPJ, de nota ou de imposto.</strong> O Ato Conjunto RFB/CGIBS nº 6/2026 trata só de duas exigências para o nanoempreendedor, previstas nos regulamentos da CBS (Decreto 12.955/2026) e do IBS (Resolução CGIBS nº 6/2026):','1. a inscrição no CNPJ usada para o cadastro com identificação única;<br>2. a emissão dos documentos fiscais eletrônicos citados nesses regulamentos.','Não vale para quem escolheu o regime regular. O art. 3º prevê efeitos até 31/12/2028.','<strong>Estado da fonte:</strong> o texto do ato foi consultado na página do DOU em 23/12/2026. Essa consulta não é uma revisão jurídica. O art. 1º menciona os arts. 105 e 112, e o art. 2º, II, menciona o art. 115. Registramos a diferença sem interpretá-la; ela depende de revisão profissional.','Na mesma data, a base Normas da Receita indicava, na aba Relacional, que o ato “ainda não sofreu modificações por outros atos”. Isso não exclui retificações nem normas que o afetem indiretamente. O site não diz se você é nanoempreendedor.'],'Divergência por revisar',[ext('https://www.in.gov.br/web/dou/-/ato-conjunto-rfb/cgibs-n-6-de-28-de-agosto-de-2026-728792244','DOU, publicado em 29/08/2026 (edição 163-B, seção 1 Extra B, p. 2)'),ext('https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/153216','Receita Federal, base Normas: Ato Conjunto nº 6 (aba Relacional consultada em 23/12/2026)'),ext('https://www.cgibs.gov.br/receita-federal-do-brasil-e-o-comite-gestor-do-ibs-publicam-norma-que-estabe','Comitê Gestor do IBS: notícia sobre o ato (resumo consultado em 23/12/2026)')]],
+['E o Imposto de Renda?',['O carnê-leão é o recolhimento mensal ligado a valores recebidos de outra pessoa física ou do exterior. Se há valor a pagar depende da sua situação.'],'Sem revisão profissional',[ext(L.ir,'Receita Federal: carnê-leão (resumo consultado em 23/12/2026)')]],
+['E o INSS da diarista?',['Quem trabalha por conta própria entra, em geral, como contribuinte individual.','Trabalhar <strong>mais de 2 dias por semana</strong> para a mesma pessoa ou família é um dos requisitos do emprego doméstico. O número de dias, sozinho, não define o vínculo. A lei também pede trabalho contínuo, com subordinação, pago, feito pela própria trabalhadora ou pelo próprio trabalhador, no âmbito residencial da pessoa ou família e sem finalidade lucrativa.','O site não diz se existe vínculo no seu caso.'],'Sem revisão profissional',[ext('https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp150.htm','Lei Complementar 150/2015, art. 1º (resumo consultado em 23/12/2026)'),ext(L.diar,'Agência Gov: diarista e INSS (notícia de 18/12/2023, consultada por resumo)'),ext(L.inss,'INSS: inscrição (resumo de uma cópia de 12/11/2026)')]]
+].map(a=>item(...a)).join('');
+$('orgaos').innerHTML=[
+['Orçamento de 2027',['No site do Congresso, o projeto (PLN 24/2026) aparece como “remetida à sanção”, com data de 22/12/2026.','<strong>Isso não comprova a condição da Lei Complementar 238/2026.</strong> Falta conferir a lei publicada e se ela considera a perda de arrecadação com o novo limite do MEI.'],'Falta conferir',[ext('https://www.congressonacional.leg.br/web/orcamento/acompanhe/orcamento-anual/-/loa/2027','Congresso Nacional: Orçamento de 2027 (resumo consultado em 23/12/2026)')]],
+['Como as exigências e as dispensas se combinam',['Falta uma revisão profissional sobre três normas: o Decreto 12.955/2026, que prevê as exigências a partir de 1º/01/2027; o Ato Conjunto nº 6/2026, com efeitos até 31/12/2028; e o Decreto 13.140/2026, em vigor desde a publicação e com regra específica de efeitos para o IBS.','Falta também verificar alterações posteriores. O Decreto 12.955/2026 já foi alterado mais de uma vez, inclusive pelo Decreto 13.194, de 2/12/2026.'],'Falta conferir'],
+['Referências do Ato Conjunto nº 6',['Falta uma revisão profissional sobre a diferença entre os artigos citados no art. 1º (105 e 112) e no art. 2º, II (115), e sobre possíveis retificações ou normas indiretas.'],'Falta conferir'],
+['Nanoempreendedor em 2027',['Falta conferir qual limite do MEI serve de base para a metade, qual período de receita conta e quais atividades são aceitas.'],'Falta conferir'],
+['Valores e prazos de Imposto de Renda e INSS',['Não publicamos valores. Falta conferir as tabelas de 2027 e atualizar a orientação para diaristas.'],'Falta conferir'],
+['Regras locais',['Falta conferir nota de serviço e cadastro na prefeitura e no estado de cada pessoa.'],'Falta conferir'],
+['Leitura dos textos integrais',['Falta ler por inteiro as leis e os decretos citados nesta página e comparar com cada resumo.'],'Falta conferir'],
+['Revisão jurídica',['Ainda não foi feita. Todo o conteúdo desta página e da seção “E agora?” depende dela, principalmente: se a renda sozinha não obriga a virar MEI, quem é nanoempreendedor, o alcance e as datas das dispensas, o limite do MEI em 2027 e o vínculo da diarista.','Nome de quem revisar e data entram aqui.'],'Não feita']
+].map(a=>item(...a)).join('');
+nova();mostrar();painel('inicial');rota(false);
+// barra de teste: so facilita ver o estado escolhido em telas pequenas
+if(innerWidth>900&&innerHeight>500)$('rev').open=true;
+else $('rev').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON'||e.target.id==='s-pop')return;$('rev').querySelector('summary').focus({preventScroll:true});$('rev').open=false;(estado==='inicial'?document.querySelector('.modo'):$('pad')).scrollIntoView({block:'start'})});
+// pop-up de avisos: so abre por toque, nao le a conta, nao envia e nao guarda o e-mail
+const av=$('avisos');let volta=null;
+const limparAv=()=>{$('av-email').value='';erro('av-email','');$('av-1').hidden=false;$('av-2').hidden=true;$('av-t').textContent='Avisos sobre a lei';av.setAttribute('aria-describedby','av-demo')};
+if(!av.showModal){$('convite').hidden=true;$('s-pop').hidden=true}
+for(const k of['abrir-avisos','s-pop'])$(k).addEventListener('click',()=>{volta=$(k);limparAv();av.showModal();av.querySelector('.dcor').scrollTop=0;$('av-t').focus()});
+for(const k of['av-x','av-nao','av-fim'])$(k).addEventListener('click',()=>av.close());
+av.addEventListener('close',()=>{if(av.open)return;limparAv();(volta||$('v-'+atual).querySelector('h1')).focus({preventScroll:!volta});volta=null});
+addEventListener('hashchange',()=>{if(av.open){volta=null;av.close()}},true);
+// Tab e Shift+Tab circulam so dentro do pop-up, nas duas telas; o dialog nativo deixa sair para a barra do navegador
+document.addEventListener('keydown',e=>{if(!av.open||e.key!=='Tab'||e.ctrlKey||e.metaKey)return;e.preventDefault();
+ const L=[...av.querySelectorAll('button,input,a[href]')].filter(x=>!x.disabled&&x.getClientRects().length),i=L.indexOf(document.activeElement);
+ L[e.shiftKey?(i<=0?L.length-1:i-1):(i+1)%L.length].focus()});
+$('av-email').addEventListener('input',()=>erro('av-email',''));
+$('av-form').addEventListener('submit',e=>{e.preventDefault();const m=$('av-email').value.trim();
+ const x=!m?'escreva um e-mail inventado ou toque em “Agora não”.':/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(m)?'':'este e-mail parece incompleto. Exemplo: ana@exemplo.com.';
+ erro('av-email',x);if(x){$('av-email').focus();return}
+ $('av-email').value='';$('av-1').hidden=true;$('av-2').hidden=false;$('av-t').textContent='Fim da demonstração';av.removeAttribute('aria-describedby');av.querySelector('.dcor').scrollTop=0;$('av-t').focus()});
+}
+</script>
+</body>
+</html>
